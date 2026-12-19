@@ -11,7 +11,7 @@ https://chetin-han.github.io/Hans-Family-Home-Party/ 를 Chrome이나 Edge로 �
 ## PC에 내려받아 하기
 
 1. 이 폴더를 통째로 PC에 내려받습니다.
-2. `크리스마스_파티_화면_v1.11.html`을 Chrome이나 Edge로 엽니다.
+2. `크리스마스_파티_화면_v1.12.html`을 Chrome이나 Edge로 엽니다.
 3. TV에 연결하고 F11(전체화면)을 누른 뒤, 소리를 켭니다.
 4. 팀 이름을 정하고 「파티 시작!」을 누릅니다.
 
@@ -43,7 +43,7 @@ https://chetin-han.github.io/Hans-Family-Home-Party/ 를 Chrome이나 Edge로 �
 
 | 이름 | 내용 |
 |---|---|
-| `크리스마스_파티_화면_v1.11.html` | 파티 화면 (이 파일을 엽니다) |
+| `크리스마스_파티_화면_v1.12.html` | 파티 화면 (이 파일을 엽니다) |
 | `opening.mp4` | 오프닝 영상 (「파티 시작!」을 누르면 재생) |
 | `sound\` | 경주 배경음악 |
 | `spot_images\`, `spot_mid\`, `spot_suwon\` | 다른그림찾기 그림 |

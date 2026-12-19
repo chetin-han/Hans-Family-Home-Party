@@ -217,7 +217,7 @@
   .bigname { font-family: 'Jua', sans-serif; font-size: 9vh; color: #1e3f20; text-align: center; line-height: 1.15; }
   .bt-versus { display: flex; gap: 2vw; justify-content: center; align-items: stretch; margin: 2vh 0; }
   .bt-box { flex: 1; max-width: 30vw; border-radius: 22px; padding: 2vh 1vw; text-align: center; font-family: 'Jua', sans-serif; background: #f4f6f8; border: 5px solid #d7dde3; }
-  .bt-box.win { background: #fff3cf; border-color: #f2b53a; }
+  .bt-box.won { background: #fff3cf; border-color: #f2b53a; }
   .bt-box .nm { font-size: 3.6vh; } .bt-box .tm2 { font-size: 8vh; color: #1e3f20; } .bt-box .fd { font-size: 2.6vh; color: #57606f; font-family: 'Malgun Gothic', sans-serif; font-weight: 700; }
   .bt-tbl { border-collapse: collapse; margin: 1.5vh auto; font-size: 3vh; }
   .bt-tbl td, .bt-tbl th { border: 3px solid #d7dde3; padding: .8vh 1.6vw; text-align: center; }
@@ -732,7 +732,7 @@ function btCompare(r) {
   reset(); const R = BT.res[r], a = R.red, b = R.green; let win = null;
   if (btRank(a) > btRank(b)) win = 'red'; else if (btRank(b) > btRank(a)) win = 'green';
   if (win && !BT.won['r' + r]) { BT.won['r' + r] = true; BT.won[win]++; addScore(win, 1); }
-  const box = (t, x) => `<div class="bt-box ${win === t ? 'win' : ''}"><div class="nm">${TEAMS[t].name}</div><div class="tm2">${x.all ? btFmt(x.time) : x.found + '곳'}</div><div class="fd">${x.all ? '모두 찾음' : '시간 초과/중단 · ' + btFmt(x.time)}</div></div>`;
+  const box = (t, x) => `<div class="bt-box ${win === t ? 'won' : ''}"><div class="nm">${TEAMS[t].name}</div><div class="tm2">${x.all ? btFmt(x.time) : x.found + '곳'}</div><div class="fd">${x.all ? '모두 찾음' : '시간 초과/중단 · ' + btFmt(x.time)}</div></div>`;
   app.innerHTML = `<div class="row between"><h1>${I('timer')}대결 ${r + 1} 결과</h1></div>
     <div class="grow"><div class="bt-versus">${box('red', a)}${box('green', b)}</div>
       <div class="bigname">${win ? `${TEAMS[win].name} 승리! +1점` : '무승부! 점수 없음'}</div></div>
