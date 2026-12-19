@@ -1052,7 +1052,7 @@ function showSpecs(i) {
         <div class="sub" style="margin:1vh 0 2vh">다리 길이 ${s.leg}% · 팔 길이 ${s.arm}% · 몸집 ${s.body} · 손발 갈퀴 ${s.pad}</div>
         <canvas id="hex" class="hexcv"></canvas>${bar(I('star') + ' 행운', s.luck, '#8e44ad')}
         <div class="say">“${say}”</div></div></div>
-    <div class="row between" style="margin-top:1vh"><div class="row"><button class="btn gray" onclick="showRace()">등록 화면</button><button class="btn gray" onclick="flipRacer(${i});showSpecs(${i})">좌우 뒤집기</button><button class="btn blue" onclick="showCard(${i})">${I('star')}캐릭터 카드</button></div>
+    <div class="row between" style="margin-top:1vh"><div class="row"><button class="btn gray" onclick="showRace()">등록 화면</button><button class="btn gray" onclick="flipRacer(${i});showSpecs(${i})">좌우 뒤집기</button><button class="btn blue" onclick="showCard(${i},'page')">${I('star')}카드·프로필·스티커</button></div>
       <div class="row"><button class="btn gray" onclick="startRace()">분석 건너뛰고 경주</button>
       ${last ? '<button class="btn big red" onclick="startRace()">경주 시작! </button>' : `<button class="btn big" onclick="showSpecs(${i + 1})">다음 선수 </button>`}</div></div>`;
   setTimeout(() => document.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.v + '%'), 900);
@@ -1357,17 +1357,12 @@ function showResult() {
       <span class="rank r${i + 1}">${i + 1}</span><img src="${a.r.url}" onclick="showCard(${RACERS.indexOf(a.r)})" style="cursor:pointer" title="누르면 캐릭터 카드"><div>${TEAMS[a.r.team].icon} ${a.r.name}</div>
       <small>달리기 ${a.r.spec.run} · 수영 ${a.r.spec.swim}</small></div>`).join('')}</div>
     <div class="row between" style="margin-top:1vh"><button class="btn gray" onclick="showRace()">등록 화면</button>
-      <div class="row"><button class="btn blue" onclick="showCard(RACERS.indexOf(RS.order[0].r))">${I('star')}캐릭터 카드 받기</button><button class="btn blue" onclick="copyText(storyPrompt(),this)">${I('book')}AI 동화 글 복사(선택)</button>
+      <div class="row"><button class="btn blue" onclick="showCard(RACERS.indexOf(RS.order[0].r))">${I('star')}카드·프로필·스티커 받기</button>
         <button class="btn red" onclick="showWinner()">${I('star')}1등의 비결은?</button>
         <button class="btn green" id="ptbtn" onclick="racePoints()" ${RS.pts ? 'disabled' : ''}>${RS.pts ? '점수 반영 완료' : '점수 반영 (1등 +3 · 2등 +2 · 3등 +1)'}</button>
         <button class="btn" onclick="startRace()">한 번 더 경주!</button></div></div>`;
 }
 function racePoints() { if (RS.pts) return; RS.pts = true; RS.order.slice(0, 3).forEach((a, i) => addScore(a.r.team, 3 - i)); const b = document.getElementById('ptbtn'); b.disabled = true; b.innerText = '점수 반영 완료'; }
-function storyPrompt() {
-  return '초등학교 4학년 친구들이 사인펜으로 그린 캐릭터들이 살아나서 "' + RS.keys.map(k => COURSES[k].name).join(' → ') + '" 장애물 경주를 했어. 결과는 다음과 같아.\n' +
-    RS.order.map((a, i) => `${i + 1}등 ${a.r.name} (${TEAMS[a.r.team].name}, 다리 길이 ${a.r.spec.leg}, 팔 길이 ${a.r.spec.arm}, 손발 갈퀴 ${a.r.spec.pad}, 달리기 ${a.r.spec.run}, 수영 ${a.r.spec.swim}, 체력 ${a.r.spec.sta}, 행운 ${a.r.spec.luck})`).join('\n') +
-    '\n이 결과와 능력치를 바탕으로, 모든 캐릭터가 한 번씩 활약하는 유쾌한 스포츠 중계 같은 동화를 5문단으로 써 줘. 한 문단은 3문장 이내로, 소리 내어 읽기 좋게. 꼴찌도 멋지게 칭찬해 주고, 재미있는 제목도 붙여 줘.';
-}
 
 
 /* ==================== v1.5: 팔·다리 구분 / 효과음 / 경주 음악 ==================== */
@@ -1707,20 +1702,165 @@ function saveCard(i) {
 }
 function saveAllCards() { RACERS.forEach((r, i) => setTimeout(() => saveCard(i), i * 500)); }
 function closeCard() { const o = document.getElementById('cardov'); if (o) o.remove(); }
-function showCard(i) {
-  closeCard(); const c = makeCard(i); if (!c) return;
+/* ==================== v1.11: 이모티콘 스티커 10종(투명 배경) · 캐릭터 프로필 PDF 1장 ==================== */
+/* 자세: arm/leg = [왼쪽, 오른쪽] 들어 올리는 정도(＋면 위·바깥쪽), fore = 아래 마디가 더 꺾이는 정도, tilt = 몸 기울기 */
+function drawPose(x, r, ww, hh, ps) {
+  const P = r.parts;
+  if (!P || !P.limbs.length) { x.drawImage(r.sprite, -ww / 2, -hh, ww, hh); return; }
+  P.limbs.forEach(l => {
+    const sd = l.k % 2 ? -1 : 1, arm = l.k < 4, side = l.k % 2 ? 1 : 0;
+    const a0 = sd * ((arm ? ps.arm : ps.leg || [0, 0])[side] || 0), a1 = sd * ((arm ? ps.fore : ps.shin || [0, 0])[side] || 0);
+    x.save(); x.translate(-ww / 2, -hh); x.scale(ww / P.bw, hh / P.bh);
+    l.segs.forEach((sg, q) => { x.translate(sg.x, sg.y); x.rotate(q ? a1 * (q === l.segs.length - 1 && l.segs.length > 2 ? 0.7 : 1) : a0); x.translate(-sg.x, -sg.y); x.drawImage(sg.cv, 0, 0); });
+    x.restore();
+  });
+  x.drawImage(cleanBody(P), -ww / 2, -hh, ww, hh);
+}
+/* 몸통에서 떨어져 있는 작은 조각(팔 끝 자투리 등)을 지운 몸통 그림 — 스티커 테두리에 점이 생기지 않게 */
+function cleanBody(P) {
+  if (P.bodyClean) return P.bodyClean;
+  const w = P.bw, h = P.bh, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(P.body, 0, 0);
+  try {
+    const im = x.getImageData(0, 0, w, h), d = im.data, lab = new Int32Array(w * h), sizes = [0]; let n = 0;
+    for (let p0 = 0; p0 < w * h; p0++) { if (!d[p0 * 4 + 3] || lab[p0]) continue; n++; let sz = 0; const st = [p0]; lab[p0] = n;
+      while (st.length) { const p = st.pop(), i = p % w, j = (p - i) / w; sz++;
+        if (i > 0 && d[(p - 1) * 4 + 3] && !lab[p - 1]) { lab[p - 1] = n; st.push(p - 1); } if (i < w - 1 && d[(p + 1) * 4 + 3] && !lab[p + 1]) { lab[p + 1] = n; st.push(p + 1); }
+        if (j > 0 && d[(p - w) * 4 + 3] && !lab[p - w]) { lab[p - w] = n; st.push(p - w); } if (j < h - 1 && d[(p + w) * 4 + 3] && !lab[p + w]) { lab[p + w] = n; st.push(p + w); } }
+      sizes.push(sz); }
+    const mx = Math.max(...sizes); for (let p = 0; p < w * h; p++) if (lab[p] && sizes[lab[p]] < mx * 0.04) d[p * 4 + 3] = 0;
+    x.putImageData(im, 0, 0);
+  } catch (e) {}
+  return (P.bodyClean = c);
+}
+const STK = {
+  heart(x, cx, cy, s, col) { x.save(); x.translate(cx, cy); x.scale(s / 100, s / 100); x.beginPath(); x.moveTo(0, 34); x.bezierCurveTo(-70, -10, -40, -62, 0, -28); x.bezierCurveTo(40, -62, 70, -10, 0, 34); x.closePath(); x.fillStyle = col; x.fill(); x.lineWidth = 7; x.strokeStyle = '#7a1230'; x.lineJoin = 'round'; x.stroke(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(-22, -24, 9, 6, -0.6, 0, 7); x.fill(); x.restore(); },
+  star(x, cx, cy, R, col, edge) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? R * 0.46 : R; i ? x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q) : x.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = col; x.fill(); x.lineWidth = Math.max(3, R * 0.14); x.strokeStyle = edge || '#9a6b00'; x.lineJoin = 'round'; x.stroke(); },
+  sun(x, cx, cy, R) { x.save(); x.translate(cx, cy); x.strokeStyle = '#e67e22'; x.lineCap = 'round'; x.lineWidth = 9; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; x.beginPath(); x.moveTo(Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.25); x.lineTo(Math.cos(a) * R * 1.65, Math.sin(a) * R * 1.65); x.stroke(); } x.beginPath(); x.arc(0, 0, R, 0, 7); x.fillStyle = '#ffd43b'; x.fill(); x.lineWidth = 7; x.stroke(); x.fillStyle = '#7a3d00'; x.beginPath(); x.arc(-R * 0.33, -R * 0.12, R * 0.1, 0, 7); x.arc(R * 0.33, -R * 0.12, R * 0.1, 0, 7); x.fill(); x.beginPath(); x.arc(0, R * 0.1, R * 0.38, 0.15, Math.PI - 0.15); x.lineWidth = 5; x.strokeStyle = '#7a3d00'; x.stroke(); x.restore(); },
+  moon(x, cx, cy, R) { x.save(); x.translate(cx, cy); x.rotate(-0.5); x.beginPath(); x.arc(0, 0, R, 0.5, Math.PI * 2 - 0.5); x.quadraticCurveTo(-R * 0.15, 0, Math.cos(0.5) * R, Math.sin(0.5) * R); x.closePath(); x.fillStyle = '#ffe066'; x.fill(); x.lineWidth = 7; x.strokeStyle = '#b8860b'; x.lineJoin = 'round'; x.stroke(); x.restore(); },
+  drop(x, cx, cy, s, col, rot) { x.save(); x.translate(cx, cy); x.rotate(rot || 0); x.beginPath(); x.moveTo(0, -s); x.bezierCurveTo(s * 0.9, s * 0.1, s * 0.6, s, 0, s); x.bezierCurveTo(-s * 0.6, s, -s * 0.9, s * 0.1, 0, -s); x.fillStyle = col || '#74c0fc'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#1c5fa8'; x.stroke(); x.restore(); },
+  word(x, t, cx, cy, size, col, edge, rot) { x.save(); x.translate(cx, cy); x.rotate(rot || 0); x.font = `${size}px Jua, 'Malgun Gothic', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = size * 0.26; x.strokeStyle = edge; x.strokeText(t, 0, 0); x.fillStyle = col; x.fillText(t, 0, 0); x.restore(); },
+  crown(x, cx, cy, w) { const h = w * 0.62; x.beginPath(); x.moveTo(cx - w / 2, cy); x.lineTo(cx - w / 2, cy - h * 0.75); x.lineTo(cx - w / 4, cy - h * 0.35); x.lineTo(cx, cy - h); x.lineTo(cx + w / 4, cy - h * 0.35); x.lineTo(cx + w / 2, cy - h * 0.75); x.lineTo(cx + w / 2, cy); x.closePath(); x.fillStyle = '#ffd43b'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#9a6b00'; x.lineJoin = 'round'; x.stroke(); x.fillStyle = '#e03131'; x.beginPath(); x.arc(cx, cy - h * 0.3, w * 0.07, 0, 7); x.fill(); },
+  lines(x, cx, cy, r0, r1, n, col, w, a0, a1) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / Math.max(1, n - 1); x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); x.stroke(); } }
+};
+/* 스티커 목록: [파일용 이름, 글자, 글자색, 테두리색, 자세, 뒤 소품(x, 머리 위 y), 앞 소품] */
+const STICKERS = [
+  ['좋은아침', '좋은 아침!', '#ff922b', '#7a3d00', { arm: [1.0, 1.0], fore: [0.3, 0.3], hop: 14 }, x => { STK.sun(x, 408, 96, 50); }, null],
+  ['고마워', '고마워~', '#f06595', '#7a1230', { arm: [0.15, 0.15], fore: [-0.5, -0.5], tilt: 0.16 }, null, (x, t) => { STK.heart(x, 98, 120, 62, '#ff8fab'); STK.heart(x, 150, 62, 36, '#ffc2d1'); STK.star(x, 420, 130, 22, '#ffd43b'); }],
+  ['잘자', '잘 자…', '#748ffc', '#1b2a6b', { arm: [-0.25, -0.25], fore: [-0.2, -0.2], tilt: -0.38 }, x => { STK.moon(x, 104, 100, 56); STK.star(x, 196, 58, 16, '#ffe066'); STK.star(x, 60, 196, 12, '#ffe066'); }, x => { STK.word(x, 'Z', 388, 150, 44, '#fff', '#1b2a6b', 0.2); STK.word(x, 'Z', 430, 100, 58, '#fff', '#1b2a6b', 0.2); STK.word(x, 'Z', 470, 44, 40, '#fff', '#1b2a6b', 0.2); }],
+  ['사랑해', '사랑해♡', '#fa5252', '#7a1230', { arm: [0.75, 0.75], fore: [0.9, 0.9] }, x => { STK.heart(x, 256, 190, 330, '#ffc9d6'); }, x => { STK.heart(x, 84, 92, 54, '#ff6b81'); STK.heart(x, 436, 110, 44, '#ff6b81'); STK.heart(x, 452, 250, 30, '#ffa8b8'); }],
+  ['안녕', '안녕!', '#339af0', '#0b3d6b', { arm: [-0.1, 1.15], fore: [0, 0.35], tilt: 0.06 }, null, x => { STK.lines(x, 430, 150, 26, 54, 3, '#339af0', 8, -1.0, 0.2); STK.lines(x, 318, 96, 20, 42, 2, '#339af0', 8, -2.6, -1.9); }],
+  ['최고야', '최고야!', '#f59f00', '#6b4500', { arm: [0.95, 0.5], fore: [0.2, -0.6], hop: 10 }, x => { STK.lines(x, 256, 230, 190, 235, 16, '#ffd43b', 12, 0, Math.PI * 2 * 15 / 16); }, (x, t) => { STK.crown(x, 256, t + 4, 92); STK.star(x, 86, 110, 30, '#ffd43b'); STK.star(x, 436, 96, 24, '#ffd43b'); }],
+  ['화이팅', '화이팅!', '#f03e3e', '#6b0f0f', { arm: [1.1, 0.35], fore: [0.5, -0.9], leg: [0.22, 0.22] }, x => { STK.lines(x, 256, 240, 180, 238, 22, '#ffa94d', 10, 0, Math.PI * 2 * 21 / 22); }, x => { STK.word(x, '!', 430, 104, 96, '#ffd43b', '#6b0f0f', 0.22); STK.word(x, '!', 468, 150, 60, '#ffd43b', '#6b0f0f', 0.22); }],
+  ['축하해', '축하해!', '#ae3ec9', '#4a1259', { arm: [1.0, 1.0], fore: [-0.3, -0.3], hop: 22, leg: [0.18, 0.18] }, null, x => { const cs = ['#ff6b6b', '#ffd43b', '#51cf66', '#339af0', '#cc5de8', '#ff922b']; for (let i = 0; i < 26; i++) { const px = 40 + (i * 97) % 432, py = 26 + (i * 61) % 190; if (Math.abs(px - 256) < 110 && py > 110) continue; x.save(); x.translate(px, py); x.rotate(i * 1.3); x.fillStyle = cs[i % 6]; if (i % 3) x.fillRect(-9, -5, 18, 10); else { x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); } x.restore(); } STK.star(x, 74, 250, 20, '#ffd43b'); STK.star(x, 444, 236, 18, '#ffd43b'); }],
+  ['미안해', '미안해…', '#5c7cfa', '#1b2a6b', { arm: [-0.3, -0.3], fore: [-0.35, -0.35], tilt: 0.1, squash: 0.94 }, x => { STK.lines(x, 256, 40, 0, 46, 1, '#748ffc', 9, Math.PI / 2, Math.PI / 2); STK.lines(x, 206, 34, 0, 34, 1, '#748ffc', 9, Math.PI / 2, Math.PI / 2); STK.lines(x, 306, 34, 0, 34, 1, '#748ffc', 9, Math.PI / 2, Math.PI / 2); }, x => { STK.drop(x, 404, 150, 22, '#74c0fc', 0.3); STK.drop(x, 446, 208, 15, '#74c0fc', 0.3); STK.drop(x, 104, 176, 17, '#74c0fc', -0.3); }],
+  ['ㅋㅋㅋ', 'ㅋㅋㅋㅋ', '#37b24d', '#0f4d1e', { arm: [0.7, 0.2], fore: [0.6, 0.9], tilt: -0.24, leg: [0.3, -0.1] }, null, x => { STK.word(x, 'ㅋ', 92, 100, 62, '#fff', '#0f4d1e', -0.3); STK.word(x, 'ㅋ', 420, 78, 78, '#fff', '#0f4d1e', 0.25); STK.word(x, 'ㅋ', 456, 190, 48, '#fff', '#0f4d1e', 0.4); STK.drop(x, 150, 190, 13, '#74c0fc', -0.8); STK.drop(x, 372, 196, 13, '#74c0fc', 0.8); }]
+];
+function makeSticker(i, n, S) {
+  const r = RACERS[i], d = STICKERS[n]; if (!r || !d) return null;
+  S = S || 512; const k = S / 512, ps = d[4];
+  const L = document.createElement('canvas'); L.width = L.height = S; const x = L.getContext('2d'); x.scale(k, k);
+  const sw = r.sprite.width, sh = r.sprite.height, f = Math.min(270 / sw, 280 / sh), ww = sw * f, hh = sh * f * (ps.squash || 1), fy = 392 - (ps.hop || 0), top = fy - hh;
+  if (d[5]) d[5](x, top);
+  if (ps.hop) { x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(256, 396, 86, 11, 0, 0, 7); x.fill(); }
+  x.save(); x.translate(256, fy); x.rotate(ps.tilt || 0); drawPose(x, r, ww, hh, ps); x.restore();
+  if (d[6]) d[6](x, top);
+  STK.word(x, d[1], 256, 452, d[1].length > 4 ? 78 : 88, d[2], d[3], -0.04);
+  // 흰 테두리(오려 낸 스티커 느낌) · 배경은 투명
+  const M = document.createElement('canvas'); M.width = M.height = S; const m = M.getContext('2d'); m.drawImage(L, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = '#fff'; m.fillRect(0, 0, S, S);
+  const O = document.createElement('canvas'); O.width = O.height = S; const o = O.getContext('2d'), rad = 9 * k;
+  o.shadowColor = 'rgba(0,0,0,.28)'; o.shadowBlur = 5 * k; o.shadowOffsetY = 2 * k; o.drawImage(M, 0, 0); o.shadowColor = 'transparent';
+  for (let a = 0; a < 24; a++) o.drawImage(M, Math.cos(a * Math.PI / 12) * rad, Math.sin(a * Math.PI / 12) * rad);
+  o.drawImage(L, 0, 0);
+  return O;
+}
+function dlBlob(b, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
+function safeName(i) { return String(i + 1).padStart(2, '0') + '_' + RACERS[i].name.replace(/[\\/:*?"<>|\s]+/g, '_'); }
+function saveStickers(i) { STICKERS.forEach((d, n) => setTimeout(() => { const c = makeSticker(i, n, 512); if (c) c.toBlob(b => dlBlob(b, '스티커_' + safeName(i) + '_' + String(n + 1).padStart(2, '0') + '_' + d[0] + '.png'), 'image/png'); }, n * 450)); }
+
+/* 프로필 1장 (A4 세로, 200dpi) */
+function makeProfile(i) {
+  const r = RACERS[i]; if (!r) return null;
+  const s = r.spec, [best, say] = specBest(s), T = CARD_TYPE[best], J = "Jua, 'Malgun Gothic', sans-serif", MG = "'Malgun Gothic', sans-serif";
+  const W = 1654, H = 2339, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'middle';
+  // 머리띠
+  x.fillStyle = T[1]; cardRR(x, 70, 70, W - 140, 96, 30); x.fill();
+  x.fillStyle = '#fff'; x.font = `52px ${J}`; x.textAlign = 'left'; x.fillText('캐릭터 프로필', 110, 120);
+  const dt = new Date(), ds = dt.getFullYear() + '.' + String(dt.getMonth() + 1).padStart(2, '0') + '.' + String(dt.getDate()).padStart(2, '0');
+  x.font = `600 30px ${MG}`; x.textAlign = 'right'; x.fillText(`Hans Family Home Party  ·  No. ${String(i + 1).padStart(2, '0')}  ·  ${ds}`, W - 110, 120);
+  // 왼쪽: 큰 캐릭터
+  const ax = 70, ay = 206, aw = 850, ah = 900;
+  x.save(); cardRR(x, ax, ay, aw, ah, 40); x.clip();
+  let g = x.createRadialGradient(ax + aw / 2, ay + ah * 0.55, 30, ax + aw / 2, ay + ah * 0.55, aw * 0.8); g.addColorStop(0, '#fff'); g.addColorStop(0.6, T[2]); g.addColorStop(1, T[1]); x.fillStyle = g; x.fillRect(ax, ay, aw, ah);
+  x.globalAlpha = 0.18; x.fillStyle = '#fff'; for (let q = 0; q < 14; q++) { const a = q * Math.PI / 7; x.beginPath(); x.moveTo(ax + aw / 2, ay + ah * 0.55); x.arc(ax + aw / 2, ay + ah * 0.55, aw * 1.2, a, a + Math.PI / 16); x.closePath(); x.fill(); } x.globalAlpha = 1;
+  x.globalAlpha = 0.22; x.fillStyle = '#000'; x.beginPath(); x.ellipse(ax + aw / 2, ay + ah - 96, 290, 32, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+  const sw = r.sprite.width, sh = r.sprite.height, f = Math.min(640 / sw, 640 / sh), ww = sw * f, hh = sh * f;
+  // 입체감: 아래로 겹쳐 그린 그림자 층 + 본 그림
+  x.save(); x.translate(ax + aw / 2, ay + ah - 104);
+  x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 26; x.shadowOffsetX = 12; x.shadowOffsetY = 16; drawPose(x, r, ww, hh, { arm: [0.8, 0.8], fore: [0.25, 0.25] });
+  x.restore(); x.restore();
+  cardRR(x, ax, ay, aw, ah, 40); x.lineWidth = 10; x.strokeStyle = '#b8860b'; x.stroke();
+  // 이름 (캐릭터 아래)
+  let fs = 150; x.font = `${fs}px ${J}`; while (x.measureText(r.name).width > aw - 60 && fs > 60) { fs -= 6; x.font = `${fs}px ${J}`; }
+  x.fillStyle = '#1e3f20'; x.textAlign = 'center'; x.fillText(r.name, ax + aw / 2, ay + ah + 110);
+  x.font = `44px ${J}`; const tw = x.measureText(T[0]).width + 70; cardRR(x, ax + aw / 2 - tw / 2, ay + ah + 200, tw, 70, 35); x.fillStyle = T[1]; x.fill(); x.fillStyle = '#fff'; x.fillText(T[0], ax + aw / 2, ay + ah + 237);
+  // 오른쪽: 육각형 스펙 분석표
+  const rx = 960, rw = W - 70 - rx, ry = 206, rh = 1174;
+  cardRR(x, rx, ry, rw, rh, 40); x.fillStyle = '#fffdf4'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#d8cfb4'; x.stroke();
+  x.fillStyle = '#1e3f20'; x.font = `56px ${J}`; x.textAlign = 'center'; x.fillText('스펙 분석표', rx + rw / 2, ry + 66);
+  const hc = document.createElement('canvas'); hc.width = rw - 10; hc.height = 580; drawHex(hc, s, T[1], 1, 0.34); x.drawImage(hc, rx + 5, ry + 100);
+  const avg = HEX.reduce((a, h) => a + (s[h[1]] || 0), 0) / 6, st = avg >= 78 ? 5 : avg >= 68 ? 4 : avg >= 58 ? 3 : avg >= 48 ? 2 : 1;
+  const rows = [['행운', String(s.luck), '#8e44ad'], ['종합', String(Math.round(avg)), '#1e3f20'], [r.best ? '최고 기록' : '팀', r.best ? r.best + '등' : TEAMS[r.team].name, r.best ? '#c0392b' : (r.team === 'red' ? '#c0392b' : '#1e8449')]];
+  rows.forEach((w, q) => { const yy = ry + 738 + q * 84; x.textAlign = 'left'; x.fillStyle = '#7a857b'; x.font = `40px ${J}`; x.fillText(w[0], rx + 60, yy); x.textAlign = 'right'; x.fillStyle = w[2]; x.font = `58px ${J}`; x.fillText(w[1], rx + rw - 60, yy); x.strokeStyle = '#e8e1cc'; x.lineWidth = 3; x.beginPath(); x.moveTo(rx + 50, yy + 42); x.lineTo(rx + rw - 50, yy + 42); x.stroke(); });
+  x.textAlign = 'left'; x.fillStyle = '#7a857b'; x.font = `40px ${J}`; x.fillText('등급', rx + 60, ry + 990); for (let q = 0; q < 5; q++) cardStar(x, rx + rw - 60 - 28 - (4 - q) * 62, ry + 988, 27, q < st ? '#f1c40f' : '#e5dfcc');
+  x.fillStyle = '#5b6b5c'; x.font = `600 27px ${MG}`; x.textAlign = 'center'; x.fillText(`다리 ${s.leg}% · 팔 ${s.arm}% · 몸집 ${s.body} · 갈퀴 ${s.pad}`, rx + rw / 2, ry + 1058);
+  cardRR(x, rx + 30, ry + 1086, rw - 60, 66, 22); x.fillStyle = T[1]; x.fill(); x.fillStyle = '#fff'; fs = 30; x.font = `${fs}px ${J}`; const ln = '“' + say + '”'; while (x.measureText(ln).width > rw - 90 && fs > 18) { fs -= 1; x.font = `${fs}px ${J}`; } x.fillText(ln, rx + rw / 2, ry + 1120);
+  // 아래: 이모티콘 스티커 10종
+  const sy = 1430; x.fillStyle = '#1e3f20'; x.font = `56px ${J}`; x.textAlign = 'left'; x.fillText('이모티콘 스티커', 80, sy + 30);
+  x.fillStyle = '#7a857b'; x.font = `600 28px ${MG}`; x.textAlign = 'right'; x.fillText('투명 배경 그림(PNG) 10장은 화면의 「스티커 받기」로 받아요', W - 80, sy + 34);
+  const cw = (W - 140 - 4 * 22) / 5, ch = 384;
+  STICKERS.forEach((d, n) => { const cx = 70 + (n % 5) * (cw + 22), cy = sy + 84 + Math.floor(n / 5) * (ch + 22);
+    cardRR(x, cx, cy, cw, ch, 28); x.fillStyle = n % 2 ? '#eef5ff' : '#fff4e6'; x.fill(); x.setLineDash([10, 10]); x.lineWidth = 3; x.strokeStyle = '#cfc7ae'; x.stroke(); x.setLineDash([]);
+    const sc = makeSticker(i, n, 512), z = Math.min(cw - 6, ch - 6); if (sc) x.drawImage(sc, cx + (cw - z) / 2, cy + (ch - z) / 2 + 6, z, z); });
+  return c;
+}
+/* 그림 한 장을 A4 PDF로 (외부 프로그램 없이 직접 만듦) */
+function canvasPdf(c) {
+  const bin = atob(c.toDataURL('image/jpeg', 0.93).split(',')[1]), jpg = new Uint8Array(bin.length); for (let q = 0; q < bin.length; q++) jpg[q] = bin.charCodeAt(q);
+  const enc = t => new TextEncoder().encode(t), parts = [], offs = []; let len = 0;
+  const put = d => { const u = typeof d === 'string' ? enc(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; put(n + ' 0 obj\n'); body(); put('\nendobj\n'); };
+  const PW = 595.28, PH = 841.89, cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, () => { put(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put('\nendstream'); });
+  obj(5, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  const xr = len; put('xref\n0 6\n0000000000 65535 f \n'); for (let n = 1; n <= 5; n++) put(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function saveProfile(i) { const c = makeProfile(i); if (c) dlBlob(canvasPdf(c), '캐릭터프로필_' + safeName(i) + '.pdf'); }
+function saveAllProfiles() { RACERS.forEach((r, i) => setTimeout(() => saveProfile(i), i * 900)); }
+function showCard(i, mode) {
+  closeCard(); const pg = mode === 'page', c = pg ? makeProfile(i) : makeCard(i); if (!c) return;
   const o = document.createElement('div'); o.id = 'cardov';
-  o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(10,30,18,.88);display:flex;align-items:center;justify-content:center;gap:3vw;padding:2vh 2vw';
+  o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(10,30,18,.9);display:flex;align-items:center;justify-content:center;gap:3vw;padding:2vh 2vw';
   o.onclick = e => { if (e.target === o) closeCard(); };
-  const n = RACERS.length;
-  o.innerHTML = `<img src="${c.toDataURL('image/png')}" alt="${RACERS[i].name} 캐릭터 카드" style="height:92vh;max-width:60vw;object-fit:contain;border-radius:2.4vh;box-shadow:0 2vh 5vh rgba(0,0,0,.5)">
-    <div style="display:flex;flex-direction:column;gap:1.6vh;align-items:stretch;min-width:18vw">
-      <div class="jua" style="color:#ffe27a;font-size:4vh;text-align:center">${RACERS[i].name}의 카드<br><small style="font-size:2.4vh;color:#fff">${i + 1} / ${n}</small></div>
-      <button class="btn big green" onclick="saveCard(${i})">이 카드 받기</button>
-      <button class="btn" onclick="saveAllCards()">모든 카드 받기 (${n}장)</button>
-      <div class="row"><button class="btn gray" onclick="showCard(${(i + n - 1) % n})">${I('left')}이전</button><button class="btn gray" onclick="showCard(${(i + 1) % n})">다음${I('right')}</button></div>
-      <button class="btn gray" onclick="closeCard()">닫기</button>
-      <div style="color:#dfe9e1;font-size:2vh;line-height:1.5;text-align:center">그림 파일(PNG)로 저장돼요.<br>휴대폰에서는 카드를 길게 눌러<br>저장할 수도 있어요.</div></div>`;
+  const n = RACERS.length, m = pg ? ",'page'" : '', b = 'style="font-size:2.6vh;padding:1.1vh 1.4vw"';
+  o.innerHTML = `<img src="${pg ? c.toDataURL('image/jpeg', 0.85) : c.toDataURL('image/png')}" alt="${RACERS[i].name}" style="height:94vh;max-width:58vw;object-fit:contain;border-radius:${pg ? '.8vh' : '2.4vh'};box-shadow:0 2vh 5vh rgba(0,0,0,.5);background:#fff">
+    <div style="display:flex;flex-direction:column;gap:1.1vh;align-items:stretch;min-width:21vw">
+      <div class="jua" style="color:#ffe27a;font-size:3.8vh;text-align:center">${RACERS[i].name} <small style="font-size:2.4vh;color:#fff">${i + 1} / ${n}</small></div>
+      <div class="row"><button class="btn ${pg ? 'gray' : 'on'}" ${b} onclick="showCard(${i})">카드</button><button class="btn ${pg ? 'on' : 'gray'}" ${b} onclick="showCard(${i},'page')">프로필·스티커</button></div>
+      <button class="btn green" ${b} onclick="saveProfile(${i})">프로필 PDF 받기 (1장)</button>
+      <button class="btn blue" ${b} onclick="saveStickers(${i})">스티커 받기 (투명 PNG 10장)</button>
+      <button class="btn" ${b} onclick="saveCard(${i})">카드 그림 받기 (PNG)</button>
+      <button class="btn gray" ${b} onclick="saveAllProfiles()">모든 선수 PDF 받기 (${n}명)</button>
+      <button class="btn gray" ${b} onclick="saveAllCards()">모든 카드 받기 (${n}장)</button>
+      <div class="row"><button class="btn gray" ${b} onclick="showCard(${(i + n - 1) % n}${m})">${I('left')}이전</button><button class="btn gray" ${b} onclick="showCard(${(i + 1) % n}${m})">다음${I('right')}</button></div>
+      <button class="btn gray" ${b} onclick="closeCard()">닫기</button>
+      <div style="color:#dfe9e1;font-size:1.9vh;line-height:1.5;text-align:center">여러 파일을 받을 때 브라우저가 물으면<br>「허용」을 눌러 주세요.</div></div>`;
   document.body.appendChild(o);
 }
 const SCI = {
