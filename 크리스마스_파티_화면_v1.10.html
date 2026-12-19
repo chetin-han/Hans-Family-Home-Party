@@ -873,11 +873,11 @@ function registerRacer(src) {
   setRaceTeam(raceTeam === 'red' ? 'green' : 'red');
   raceMsg(r.name + ' 등록 완료! (' + RACERS.length + '명)'); drawRoster();
 }
-function flipRacer(i) { const r = RACERS[i]; if (!r) return; const q = makeRacer(r.src0, r.name, r.team, !r.flip); if (q) { RACERS[i] = q; drawRoster(); } }
+function flipRacer(i) { const r = RACERS[i]; if (!r) return; const q = makeRacer(r.src0, r.name, r.team, !r.flip); if (q) { q.best = r.best; RACERS[i] = q; drawRoster(); } }
 function drawRoster() {
   const e = document.getElementById('roster'); if (!e) return;
   e.innerHTML = RACERS.map((r, i) => `<div class="rcard" style="border-color:${r.team === 'red' ? '#ff6b6b' : '#51cf66'}">
-    <button class="rdel" onclick="RACERS.splice(${i},1);drawRoster()">${I("x")}</button><img src="${r.url}"><div>${TEAMS[r.team].icon} ${r.name}</div><button class="rflipb" onclick="flipRacer(${i})">좌우 뒤집기</button></div>`).join('') ||
+    <button class="rdel" onclick="RACERS.splice(${i},1);drawRoster()">${I("x")}</button><img src="${r.url}" onclick="showCard(${i})" style="cursor:pointer" title="누르면 캐릭터 카드"><div>${TEAMS[r.team].icon} ${r.name}</div><button class="rflipb" onclick="flipRacer(${i})">좌우 뒤집기</button></div>`).join('') ||
     '<div class="sub">아직 등록된 캐릭터가 없어요. 한 명씩 그림을 등록해 주세요 (최대 10명).</div>';
 }
 
@@ -1044,8 +1044,7 @@ function showSpecs(i) {
   if (!RACERS.length) { raceMsg('먼저 캐릭터를 등록해 주세요!'); return; }
   reset();
   const r = RACERS[i], s = r.spec, last = i === RACERS.length - 1;
-  const best = [['달리기', s.run], ['수영', s.swim], ['체력', s.sta], ['점프', s.jump], ['힘', s.power], ['구르기', s.roll], ['행운', s.luck - 8]].sort((a, b) => b[1] - a[1])[0][0];
-  const say = { '달리기': '긴 다리로 땅 위를 씽씽! 달리기 구간의 강자', '수영': s.pad >= 40 ? '넓적한 갈퀴로 물을 쭉쭉! 수영 구간의 강자' : s.arm >= 25 ? '긴 팔로 물살을 가르는 수영 구간의 강자' : '통통한 몸이 물에 동동! 수영 구간의 강자', '체력': '끝까지 지치지 않는 막판 스퍼트 왕', '행운': '어디선가 행운이 따라오는 반짝이 스타', '점프': '긴 다리로 장애물을 훌쩍! 점프의 달인', '힘': '진흙탕도 문제없는 힘센 장사', '구르기': '동글동글 데굴데굴! 내리막의 왕' }[best];
+  const [best, say] = specBest(s);
   const bar = (n, v, c) => `<div class="srow"><span>${n}</span><div class="bar"><i data-v="${v}" style="background:${c}"></i></div><b>${v}</b></div>`;
   app.innerHTML = `<div class="row between"><h1>${I('bolt')}스펙 분석 · ${i + 1} / ${RACERS.length}</h1><span class="sub">그림이 살아나는 중… 팔·다리를 찾아 움직여 봅니다!</span></div>
     <div class="spec"><div class="sstage"><canvas id="scv"></canvas><div class="scan"></div><div class="plabel" id="plabel"></div></div>
@@ -1053,7 +1052,7 @@ function showSpecs(i) {
         <div class="sub" style="margin:1vh 0 2vh">다리 길이 ${s.leg}% · 팔 길이 ${s.arm}% · 몸집 ${s.body} · 손발 갈퀴 ${s.pad}</div>
         <canvas id="hex" class="hexcv"></canvas>${bar(I('star') + ' 행운', s.luck, '#8e44ad')}
         <div class="say">“${say}”</div></div></div>
-    <div class="row between" style="margin-top:1vh"><div class="row"><button class="btn gray" onclick="showRace()">등록 화면</button><button class="btn gray" onclick="flipRacer(${i});showSpecs(${i})">좌우 뒤집기</button></div>
+    <div class="row between" style="margin-top:1vh"><div class="row"><button class="btn gray" onclick="showRace()">등록 화면</button><button class="btn gray" onclick="flipRacer(${i});showSpecs(${i})">좌우 뒤집기</button><button class="btn blue" onclick="showCard(${i})">${I('star')}캐릭터 카드</button></div>
       <div class="row"><button class="btn gray" onclick="startRace()">분석 건너뛰고 경주</button>
       ${last ? '<button class="btn big red" onclick="startRace()">경주 시작! </button>' : `<button class="btn big" onclick="showSpecs(${i + 1})">다음 선수 </button>`}</div></div>`;
   setTimeout(() => document.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.v + '%'), 900);
@@ -1352,12 +1351,13 @@ function drawRaceFrame() {
 function showResult() {
   if (!RS) return; cancelAnimationFrame(raf);
   const o = RS.order, pts = [3, 2, 1];
+  o.forEach((a, i) => { a.r.best = Math.min(a.r.best || 99, i + 1); });
   app.innerHTML = `<h1>${I('flag')}경주 결과</h1>
     <div class="podium">${o.map((a, i) => `<div class="pcard ${i < 3 ? 'top' : ''}" style="border-color:${a.r.team === 'red' ? '#ff6b6b' : '#51cf66'}">
-      <span class="rank r${i + 1}">${i + 1}</span><img src="${a.r.url}"><div>${TEAMS[a.r.team].icon} ${a.r.name}</div>
+      <span class="rank r${i + 1}">${i + 1}</span><img src="${a.r.url}" onclick="showCard(${RACERS.indexOf(a.r)})" style="cursor:pointer" title="누르면 캐릭터 카드"><div>${TEAMS[a.r.team].icon} ${a.r.name}</div>
       <small>달리기 ${a.r.spec.run} · 수영 ${a.r.spec.swim}</small></div>`).join('')}</div>
     <div class="row between" style="margin-top:1vh"><button class="btn gray" onclick="showRace()">등록 화면</button>
-      <div class="row"><button class="btn blue" onclick="copyText(storyPrompt(),this)">${I('book')}AI 동화 글 복사(선택)</button>
+      <div class="row"><button class="btn blue" onclick="showCard(RACERS.indexOf(RS.order[0].r))">${I('star')}캐릭터 카드 받기</button><button class="btn blue" onclick="copyText(storyPrompt(),this)">${I('book')}AI 동화 글 복사(선택)</button>
         <button class="btn red" onclick="showWinner()">${I('star')}1등의 비결은?</button>
         <button class="btn green" id="ptbtn" onclick="racePoints()" ${RS.pts ? 'disabled' : ''}>${RS.pts ? '점수 반영 완료' : '점수 반영 (1등 +3 · 2등 +2 · 3등 +1)'}</button>
         <button class="btn" onclick="startRace()">한 번 더 경주!</button></div></div>`;
@@ -1613,8 +1613,8 @@ function bgmStop(now) {
 
 /* ==================== v1.7: 능력치 육각형 · 1등의 비결 해설 ==================== */
 const HEX = [['스피드', 'run'], ['점프', 'jump'], ['파워', 'power'], ['지구력', 'sta'], ['구르기', 'roll'], ['수영', 'swim']];
-function drawHex(cv, s, col, prog) {
-  const x = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H * 0.5, R = Math.min(W * 0.3, H * 0.3);
+function drawHex(cv, s, col, prog, rk) {
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H * 0.5, R = Math.min(W, H) * (rk || 0.3);
   const pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
   x.clearRect(0, 0, W, H);
   [1, 0.75, 0.5, 0.25].forEach((g, gi) => { x.beginPath(); for (let i = 0; i < 6; i++) { const p = pt(i, g); i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); } x.closePath(); x.fillStyle = gi % 2 ? '#fff' : '#f3efe2'; x.fill(); x.strokeStyle = '#d8cfb4'; x.lineWidth = 2; x.stroke(); });
@@ -1631,6 +1631,97 @@ function hexAnim(id, s, col, delay) {
   const t0 = performance.now();
   const step = now => { if (document.getElementById(id) !== cv) return; const p = Math.min(1, Math.max(0, (now - t0 - (delay || 0)) / 1100)); drawHex(cv, s, col, 1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
+}
+/* ==================== v1.10: 캐릭터 카드 (그림 + 능력치를 한 장의 그림 파일로) ==================== */
+function specBest(s) {
+  const best = [['달리기', s.run], ['수영', s.swim], ['체력', s.sta], ['점프', s.jump], ['힘', s.power], ['구르기', s.roll], ['행운', s.luck - 8]].sort((a, b) => b[1] - a[1])[0][0];
+  const say = { '달리기': '긴 다리로 땅 위를 씽씽! 달리기 구간의 강자', '수영': s.pad >= 40 ? '넓적한 갈퀴로 물을 쭉쭉! 수영 구간의 강자' : s.arm >= 25 ? '긴 팔로 물살을 가르는 수영 구간의 강자' : '통통한 몸이 물에 동동! 수영 구간의 강자', '체력': '끝까지 지치지 않는 막판 스퍼트 왕', '행운': '어디선가 행운이 따라오는 반짝이 스타', '점프': '긴 다리로 장애물을 훌쩍! 점프의 달인', '힘': '진흙탕도 문제없는 힘센 장사', '구르기': '동글동글 데굴데굴! 내리막의 왕' }[best];
+  return [best, say];
+}
+const CARD_TYPE = { '달리기': ['스피드형', '#e67e22', '#ffe3c2'], '수영': ['수영형', '#2e86de', '#cfe8ff'], '체력': ['지구력형', '#27ae60', '#d3f5dc'], '점프': ['점프형', '#8e44ad', '#ead7f7'], '힘': ['파워형', '#c0392b', '#ffd6d0'], '구르기': ['구르기형', '#c79a10', '#fff1bd'], '행운': ['행운형', '#e84393', '#ffd9ec'] };
+function cardRR(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function cardStar(x, cx, cy, R, col) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? R * 0.45 : R; i ? x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q) : x.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.closePath(); x.fillStyle = col; x.fill(); }
+function makeCard(i) {
+  const r = RACERS[i]; if (!r) return null;
+  const s = r.spec, [best, say] = specBest(s), T = CARD_TYPE[best], J = "Jua, 'Malgun Gothic', sans-serif";
+  const W = 900, H = 1320, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const tcol = r.team === 'red' ? '#c0392b' : '#1e8449';
+  // 테두리(금색)와 바탕
+  let g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fbe7a1'); g.addColorStop(0.5, '#d9a21b'); g.addColorStop(1, '#f7dc7f');
+  cardRR(x, 0, 0, W, H, 54); x.fillStyle = g; x.fill();
+  g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T[2]); g.addColorStop(1, '#fffdf4');
+  cardRR(x, 26, 26, W - 52, H - 52, 36); x.fillStyle = g; x.fill();
+  // 이름 · 유형
+  x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#1e3f20';
+  let fs = 68; x.font = `${fs}px ${J}`; while (x.measureText(r.name).width > 500 && fs > 36) { fs -= 4; x.font = `${fs}px ${J}`; }
+  x.fillText(r.name, 70, 106);
+  x.font = `36px ${J}`; const tw = x.measureText(T[0]).width + 56;
+  cardRR(x, W - 70 - tw, 76, tw, 60, 30); x.fillStyle = T[1]; x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(T[0], W - 70 - tw / 2, 108);
+  // 그림 창
+  const ax = 70, ay = 160, aw = 760, ah = 540;
+  x.save(); cardRR(x, ax, ay, aw, ah, 26); x.clip();
+  g = x.createRadialGradient(ax + aw / 2, ay + ah * 0.55, 20, ax + aw / 2, ay + ah * 0.55, aw * 0.75); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, T[2]); g.addColorStop(1, T[1]);
+  x.fillStyle = g; x.fillRect(ax, ay, aw, ah);
+  x.globalAlpha = 0.16; x.fillStyle = '#fff';
+  for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7; x.beginPath(); x.moveTo(ax + aw / 2, ay + ah * 0.55); x.arc(ax + aw / 2, ay + ah * 0.55, aw, a, a + Math.PI / 16); x.closePath(); x.fill(); }
+  x.globalAlpha = 1;
+  let seed = 7; for (const ch of r.name) seed = (seed * 31 + ch.charCodeAt(0)) % 9973; const rnd = () => (seed = (seed * 4391 + 137) % 9973) / 9973;
+  for (let k = 0; k < 16; k++) { const px = ax + 30 + rnd() * (aw - 60), py = ay + 30 + rnd() * (ah - 60); if (Math.abs(px - ax - aw / 2) < 190 && py > ay + 110) continue; x.globalAlpha = 0.55 + rnd() * 0.4; cardStar(x, px, py, 8 + rnd() * 14, '#fff'); }
+  x.globalAlpha = 0.22; x.fillStyle = '#000'; x.beginPath(); x.ellipse(ax + aw / 2, ay + ah - 58, 190, 22, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+  const sw = r.sprite.width, sh = r.sprite.height, k = Math.min(500 / sw, 380 / sh), ww = sw * k, hh = sh * k;
+  x.save(); x.translate(ax + aw / 2, ay + ah - 64); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
+  try { drawChar(x, r, ww, hh, 'win', 0.9); } catch (e) { x.drawImage(r.sprite, -ww / 2, -hh, ww, hh); }
+  x.restore(); x.restore();
+  cardRR(x, ax, ay, aw, ah, 26); x.lineWidth = 8; x.strokeStyle = '#b8860b'; x.stroke();
+  // 몸 정보 띠
+  cardRR(x, ax + 40, ay + ah - 22, aw - 80, 50, 25); x.fillStyle = '#fffdf4'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#d8cfb4'; x.stroke();
+  x.fillStyle = '#5b6b5c'; x.font = `600 25px 'Malgun Gothic', sans-serif`; x.textAlign = 'center';
+  x.fillText(`다리 길이 ${s.leg}%  ·  팔 길이 ${s.arm}%  ·  몸집 ${s.body}  ·  손발 갈퀴 ${s.pad}`, W / 2, ay + ah + 4);
+  // 능력치 판
+  const py0 = 750, ph = 370;
+  cardRR(x, 60, py0, W - 120, ph, 26); x.fillStyle = '#fffdf4'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#d8cfb4'; x.stroke();
+  const hc = document.createElement('canvas'); hc.width = 520; hc.height = 390; drawHex(hc, s, T[1], 1, 0.35);
+  x.drawImage(hc, 56, py0 - 12);
+  const rx = 700; x.textAlign = 'center';
+  x.fillStyle = '#7a857b'; x.font = `26px ${J}`; x.fillText('행운', rx, py0 + 44);
+  cardStar(x, rx - 52, py0 + 96, 22, '#f1c40f'); x.fillStyle = '#8e44ad'; x.font = `64px ${J}`; x.fillText(s.luck, rx + 18, py0 + 100);
+  const avg = HEX.reduce((a, h) => a + (s[h[1]] || 0), 0) / 6, st = avg >= 78 ? 5 : avg >= 68 ? 4 : avg >= 58 ? 3 : avg >= 48 ? 2 : 1;
+  x.fillStyle = '#7a857b'; x.font = `26px ${J}`; x.fillText('등급', rx, py0 + 164);
+  for (let q = 0; q < 5; q++) cardStar(x, rx - 88 + q * 44, py0 + 206, 19, q < st ? '#f1c40f' : '#e5dfcc');
+  x.fillStyle = '#7a857b'; x.font = `26px ${J}`; x.fillText('종합', rx - 62, py0 + 268); x.fillStyle = '#1e3f20'; x.font = `44px ${J}`; x.fillText(Math.round(avg), rx - 62, py0 + 312);
+  x.fillStyle = '#7a857b'; x.font = `26px ${J}`; x.fillText(r.best ? '최고 기록' : '팀', rx + 58, py0 + 268);
+  x.fillStyle = r.best ? '#c0392b' : tcol; x.font = `${r.best ? 44 : 32}px ${J}`; let tn = r.best ? r.best + '등' : TEAMS[r.team].name; while (x.measureText(tn).width > 150 && tn.length > 2) tn = tn.slice(0, -1); x.fillText(tn, rx + 58, py0 + 312);
+  // 한마디
+  cardRR(x, 60, 1138, W - 120, 92, 22); x.fillStyle = T[1]; x.fill();
+  x.fillStyle = '#fff'; fs = 34; x.font = `${fs}px ${J}`; const line = '“' + say + '”'; while (x.measureText(line).width > W - 170 && fs > 22) { fs -= 2; x.font = `${fs}px ${J}`; } x.fillText(line, W / 2, 1186);
+  // 아래 줄
+  const d = new Date(), ds = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  x.fillStyle = '#8a7a45'; x.font = `600 22px 'Malgun Gothic', sans-serif`; x.textAlign = 'left'; x.fillText('Hans Family Home Party  ·  살아나는 그림 경주', 70, 1264);
+  x.textAlign = 'right'; x.fillText(`No. ${String(i + 1).padStart(2, '0')}  ·  ${ds}`, W - 70, 1264);
+  return c;
+}
+function cardFile(i) { return '캐릭터카드_' + String(i + 1).padStart(2, '0') + '_' + RACERS[i].name.replace(/[\\/:*?"<>|\s]+/g, '_') + '.png'; }
+function saveCard(i) {
+  const c = makeCard(i); if (!c) return;
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = cardFile(i); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
+}
+function saveAllCards() { RACERS.forEach((r, i) => setTimeout(() => saveCard(i), i * 500)); }
+function closeCard() { const o = document.getElementById('cardov'); if (o) o.remove(); }
+function showCard(i) {
+  closeCard(); const c = makeCard(i); if (!c) return;
+  const o = document.createElement('div'); o.id = 'cardov';
+  o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(10,30,18,.88);display:flex;align-items:center;justify-content:center;gap:3vw;padding:2vh 2vw';
+  o.onclick = e => { if (e.target === o) closeCard(); };
+  const n = RACERS.length;
+  o.innerHTML = `<img src="${c.toDataURL('image/png')}" alt="${RACERS[i].name} 캐릭터 카드" style="height:92vh;max-width:60vw;object-fit:contain;border-radius:2.4vh;box-shadow:0 2vh 5vh rgba(0,0,0,.5)">
+    <div style="display:flex;flex-direction:column;gap:1.6vh;align-items:stretch;min-width:18vw">
+      <div class="jua" style="color:#ffe27a;font-size:4vh;text-align:center">${RACERS[i].name}의 카드<br><small style="font-size:2.4vh;color:#fff">${i + 1} / ${n}</small></div>
+      <button class="btn big green" onclick="saveCard(${i})">이 카드 받기</button>
+      <button class="btn" onclick="saveAllCards()">모든 카드 받기 (${n}장)</button>
+      <div class="row"><button class="btn gray" onclick="showCard(${(i + n - 1) % n})">${I('left')}이전</button><button class="btn gray" onclick="showCard(${(i + 1) % n})">다음${I('right')}</button></div>
+      <button class="btn gray" onclick="closeCard()">닫기</button>
+      <div style="color:#dfe9e1;font-size:2vh;line-height:1.5;text-align:center">그림 파일(PNG)로 저장돼요.<br>휴대폰에서는 카드를 길게 눌러<br>저장할 수도 있어요.</div></div>`;
+  document.body.appendChild(o);
 }
 const SCI = {
   flat: ['스피드', 'run', '평지에서는 "속도 = 보폭 × 걸음 빠르기"라는 단순한 공식이 그대로 통합니다'],
