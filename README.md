@@ -44,6 +44,7 @@ https://chetin-han.github.io/Hans-Family-Home-Party/ 를 Chrome이나 Edge로 �
 | 이름 | 내용 |
 |---|---|
 | `크리스마스_파티_화면_v1.11.html` | 파티 화면 (이 파일을 엽니다) |
+| `opening.mp4` | 오프닝 영상 (「파티 시작!」을 누르면 재생) |
 | `sound\` | 경주 배경음악 |
 | `spot_images\`, `spot_mid\`, `spot_suwon\` | 다른그림찾기 그림 |
 | `인쇄용\` | 게임카드, 카드 표지, 그림 그리기 칸 (A4 인쇄) |
