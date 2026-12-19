@@ -362,11 +362,11 @@ const PICS_E = [
   { id:'3', title:'교실 크리스마스 파티', spots:[[0.717, 0.305, 0.091], [0.223, 0.736, 0.075], [0.436, 0.312, 0.092], [0.194, 0.429, 0.069], [0.938, 0.534, 0.056], [0.32, 0.576, 0.048], [0.684, 0.598, 0.041]] },
   { id:'4', title:'눈 오는 운동장', spots:[[0.404, 0.177, 0.229], [0.337, 0.615, 0.084], [0.672, 0.228, 0.057], [0.186, 0.616, 0.064], [0.856, 0.67, 0.093], [0.831, 0.814, 0.062], [0.856, 0.22, 0.052]] },
   { id:'5', title:'겨울 호숫가', spots:[[0.22, 0.867, 0.092], [0.135, 0.119, 0.112], [0.746, 0.809, 0.07], [0.663, 0.589, 0.079], [0.323, 0.501, 0.061], [0.931, 0.597, 0.049], [0.284, 0.232, 0.053]] },
-  { id:'6', title:'크리스마스 파티 식탁', spots:[[0.923, 0.76, 0.102], [0.829, 0.609, 0.07], [0.499, 0.159, 0.056], [0.381, 0.762, 0.059], [0.455, 0.618, 0.057], [0.773, 0.589, 0.066], [0.881, 0.583, 0.065]] }
+  { id:'6', title:'크리스마스 파티 식탁', spots:[[0.923, 0.76, 0.102], [0.829, 0.609, 0.07], [0.499, 0.159, 0.056], [0.381, 0.762, 0.059], [0.455, 0.618, 0.057], [0.773, 0.589, 0.066], [0.881, 0.583, 0.065], [0.314, 0.51, 0.05]] }
 ];
 const PICS_M = [
   { id:'3', title:'아이 침실', spots:[[0.495, 0.654, 0.074], [0.168, 0.845, 0.085], [0.749, 0.865, 0.048], [0.612, 0.673, 0.043], [0.897, 0.425, 0.049], [0.761, 0.732, 0.037], [0.306, 0.218, 0.033]] },
-  { id:'4', title:'스키장', spots:[[0.4, 0.094, 0.077], [0.288, 0.351, 0.05], [0.668, 0.61, 0.046], [0.721, 0.506, 0.042], [0.777, 0.397, 0.047], [0.632, 0.802, 0.043], [0.291, 0.551, 0.036]] }
+  { id:'4', title:'스키장', spots:[[0.4, 0.094, 0.077], [0.288, 0.351, 0.05], [0.668, 0.61, 0.046], [0.721, 0.506, 0.042], [0.777, 0.397, 0.047], [0.632, 0.802, 0.043], [0.291, 0.551, 0.036], [0.556, 0.602, 0.05]] }
 ];
 
 /* ==================== 공통 ==================== */
@@ -659,10 +659,10 @@ function picAll() { picList()[pc].spots.forEach((s, i) => { if (!PF.found.has(i)
 
 
 /* ==================== ⑤ 다른그림찾기 · 팀 대결 타임어택 (수원 풍경) ==================== */
-const PICS_W = {"w1": {"title": "수원화성 장안문", "spots": [[0.678, 0.62, 0.042], [0.85, 0.177, 0.04], [0.272, 0.804, 0.04], [0.312, 0.526, 0.04], [0.317, 0.216, 0.04], [0.958, 0.789, 0.04], [0.29, 0.189, 0.04]]}, "w2": {"title": "팔달문 거리", "spots": [[0.938, 0.886, 0.073], [0.457, 0.935, 0.054], [0.132, 0.529, 0.04], [0.258, 0.976, 0.04], [0.171, 0.241, 0.04], [0.313, 0.432, 0.04], [0.203, 0.268, 0.04]]}, "w3": {"title": "화홍문과 수원천", "spots": [[0.761, 0.661, 0.04], [0.242, 0.927, 0.04], [0.096, 0.646, 0.041], [0.451, 0.798, 0.04], [0.851, 0.905, 0.04], [0.237, 0.127, 0.04], [0.167, 0.113, 0.04]]}, "w4": {"title": "방화수류정과 용연", "spots": [[0.53, 0.61, 0.074], [0.533, 0.797, 0.058], [0.874, 0.891, 0.04], [0.909, 0.751, 0.04], [0.921, 0.1, 0.04], [0.375, 0.204, 0.04], [0.125, 0.69, 0.04]]}, "w5": {"title": "화성행궁 앞마당", "spots": [[0.139, 0.856, 0.047], [0.114, 0.53, 0.04], [0.862, 0.608, 0.04], [0.556, 0.639, 0.04], [0.766, 0.14, 0.04], [0.262, 0.924, 0.04], [0.715, 0.156, 0.04]]}, "w6": {"title": "서장대 야경", "spots": [[0.7, 0.902, 0.046], [0.126, 0.131, 0.04], [0.207, 0.293, 0.04], [0.811, 0.447, 0.042], [0.927, 0.091, 0.04], [0.598, 0.845, 0.04], [0.393, 0.664, 0.04]]}};
+const PICS_W = {"w1": {"title": "수원화성 장안문", "spots": [[0.678, 0.62, 0.042], [0.85, 0.177, 0.04], [0.272, 0.804, 0.04], [0.312, 0.526, 0.04], [0.317, 0.216, 0.04], [0.958, 0.789, 0.04], [0.29, 0.189, 0.04], [0.261, 0.3, 0.04], [0.14, 0.734, 0.04]]}, "w2": {"title": "팔달문 거리", "spots": [[0.938, 0.886, 0.073], [0.457, 0.935, 0.054], [0.132, 0.529, 0.04], [0.258, 0.976, 0.04], [0.171, 0.241, 0.04], [0.313, 0.432, 0.04], [0.203, 0.268, 0.04], [0.726, 0.511, 0.04], [0.782, 0.05, 0.04]]}, "w3": {"title": "화홍문과 수원천", "spots": [[0.761, 0.661, 0.04], [0.242, 0.927, 0.04], [0.096, 0.646, 0.041], [0.451, 0.798, 0.04], [0.851, 0.905, 0.04], [0.237, 0.127, 0.04], [0.167, 0.113, 0.04], [0.104, 0.098, 0.04], [0.65, 0.283, 0.04], [0.531, 0.679, 0.04], [0.939, 0.208, 0.04]]}, "w4": {"title": "방화수류정과 용연", "spots": [[0.53, 0.61, 0.074], [0.533, 0.797, 0.058], [0.874, 0.891, 0.04], [0.909, 0.751, 0.04], [0.921, 0.1, 0.04], [0.375, 0.204, 0.04], [0.125, 0.69, 0.04], [0.093, 0.137, 0.04], [0.069, 0.628, 0.04], [0.286, 0.343, 0.04]]}, "w5": {"title": "화성행궁 앞마당", "spots": [[0.139, 0.856, 0.047], [0.114, 0.53, 0.04], [0.862, 0.608, 0.04], [0.556, 0.639, 0.04], [0.766, 0.14, 0.04], [0.262, 0.924, 0.04], [0.715, 0.156, 0.04]]}, "w6": {"title": "서장대 야경", "spots": [[0.7, 0.902, 0.046], [0.126, 0.131, 0.04], [0.207, 0.293, 0.04], [0.811, 0.447, 0.042], [0.927, 0.091, 0.04], [0.598, 0.845, 0.04], [0.393, 0.664, 0.04]]}};
 // 난이도(차이 크기)가 비슷한 두 그림끼리 짝 · 쉬운 라운드부터
 const BT_ROUNDS = [['w3','w6'], ['w5','w4'], ['w1','w2']];
-const BT_LIMIT = 150, BT_PEN = 2;
+const BT_LIMIT = 150, BT_PEN = 2, BT_GOAL = 7; // 그림마다 다른 곳은 7곳보다 많고, 아무 곳이나 7곳을 찾으면 끝
 let BT = null, BTP = null;
 const btOrder = r => r % 2 === 0 ? ['red','green'] : ['green','red'];
 const btFmt = t => t.toFixed(1) + '초';
@@ -670,7 +670,7 @@ function showPicHub() {
   reset();
   app.innerHTML = `<h1>${I('eye')}다른그림찾기</h1>
     <div class="grow"><div class="bigname">수원의 멋진 풍경, 팀 대결!</div>
-      <div class="sub" style="text-align:center;margin:1.4vh 0 2.4vh">한 팀씩 도전해요 · 한 명이 마우스를 잡고 친구들이 도와줘요 · 7곳을 모두 찾은 시간이 더 짧은 팀이 1점<br>잘못 누르면 +${BT_PEN}초 · 제한시간 ${BT_LIMIT}초 · 두 팀은 난이도가 같은 다른 그림을 풀어요</div>
+      <div class="sub" style="text-align:center;margin:1.4vh 0 2.4vh">한 팀씩 도전해요 · 한 명이 마우스를 잡고 친구들이 도와줘요 · 다른 곳은 7곳보다 많아요 · 아무 곳이나 7곳을 먼저 찾은 팀이 1점<br>잘못 누르면 +${BT_PEN}초 · 제한시간 ${BT_LIMIT}초 · 두 팀은 난이도가 같은 다른 그림을 풀어요</div>
       <div class="row"><button class="btn big red" onclick="btStart()">${I('timer')}대결 시작</button>
         <button class="btn blue" onclick="showPic(0,'e')">연습 · 초급</button><button class="btn gray" onclick="showPic(0,'m')">연습 · 중급</button></div></div>
     ${navBtns(`<button class="btn" onclick="showHome()">${I('home')}메뉴</button>`, '<span></span>')}`;
@@ -688,9 +688,9 @@ function btPlay(r, k) {
   reset(); const team = btOrder(r)[k], id = BT_ROUNDS[r][k], p = PICS_W[id]; setTurn(team);
   BTP = { r, k, team, id, found:new Set(), pen:0, t0:performance.now(), done:false };
   app.innerHTML = `<div class="row between"><h1>${I('eye')}${TEAMS[team].name} · ${p.title}</h1>
-      <div class="row"><span class="foundbox" id="found">찾은 곳 0 / ${p.spots.length}</span><span class="foundbox" id="bt-time" style="min-width:12vw;text-align:center">0.0초</span></div></div>
+      <div class="row"><span class="foundbox" id="found">찾은 곳 0 / ${BT_GOAL}</span><span class="foundbox" id="bt-time" style="min-width:12vw;text-align:center">0.0초</span></div></div>
     <div class="pic-row">${['a','b'].map(s => `<div class="pic-wrap" id="pw-${s}" onclick="btClick(event,'${s}')"><img src="spot_suwon/${id}${s}.png" alt="" draggable="false"></div>`).join('')}</div>
-    <div class="row between" style="margin-top:.8vh"><span class="sub" id="bt-msg">다른 곳을 눌러요 · 틀리면 +${BT_PEN}초</span>
+    <div class="row between" style="margin-top:.8vh"><span class="sub" id="bt-msg">다른 곳을 눌러요 · 아무 곳이나 7곳 · 틀리면 +${BT_PEN}초</span>
       <button class="btn gray sm" onclick="btFinish(false)">${I('undo')}여기까지 (기록 마치기)</button></div>`;
   timerId = setInterval(() => {
     const t = btElapsed(); const el = document.getElementById('bt-time'); if (el) el.innerText = btFmt(t);
@@ -708,8 +708,8 @@ function btClick(e, side) {
     if (BTP.found.has(hit)) return;
     BTP.found.add(hit); const s = sp[hit];
     ['a','b'].forEach(sd => picMark(sd, s[0], s[1], Math.max(0.045, Math.min(0.1, s[2])), true));
-    document.getElementById('found').innerText = `찾은 곳 ${BTP.found.size} / ${sp.length}`;
-    if (BTP.found.size >= sp.length) btFinish(true);
+    document.getElementById('found').innerText = `찾은 곳 ${BTP.found.size} / ${BT_GOAL}`;
+    if (BTP.found.size >= BT_GOAL) btFinish(true);
   } else {
     picMark(side, fx, fy, 0, false); BTP.pen += BT_PEN;
     const m = document.getElementById('bt-msg'); if (m) { m.innerText = `틀렸어요! +${BT_PEN}초`; m.style.color = '#c0392b'; setTimeout(() => { m.style.color = ''; }, 900); }
@@ -717,14 +717,14 @@ function btClick(e, side) {
 }
 function btFinish(all) {
   if (!BTP || BTP.done) return; BTP.done = true; stopTimer();
-  const t = Math.min(btElapsed(), BT_LIMIT + BTP.pen), n = BTP.found.size, tot = PICS_W[BTP.id].spots.length;
+  const t = Math.min(btElapsed(), BT_LIMIT + BTP.pen), n = BTP.found.size, tot = BT_GOAL;
   const rec = { team:BTP.team, time:t, found:n, all };
   const r = BTP.r, k = BTP.k; BT.res[r] = BT.res[r] || {}; BT.res[r][BTP.team] = rec;
   if (all) beep();
   const next = k === 0 ? `<button class="btn big green" onclick="btIntro(${r},1)">다음 팀 도전${I('right')}</button>` : `<button class="btn big red" onclick="btCompare(${r})">결과 보기${I('right')}</button>`;
   app.innerHTML = `<div class="row between"><h1>${I('timer')}${TEAMS[BTP.team].name} 기록</h1></div>
     <div class="grow"><div class="bigname">${all ? btFmt(t) : `${n} / ${tot}곳 찾음`}</div>
-      <div class="sub" style="text-align:center;margin:2vh 0">${all ? `7곳을 모두 찾았어요! (틀린 횟수 +${BTP.pen}초 포함)` : '시간이 다 됐거나 여기서 마쳤어요 · ' + btFmt(t)}</div>
+      <div class="sub" style="text-align:center;margin:2vh 0">${all ? `7곳을 찾았어요! (틀린 횟수 +${BTP.pen}초 포함)` : '시간이 다 됐거나 여기서 마쳤어요 · ' + btFmt(t)}</div>
       <div class="row">${next}</div></div>`;
 }
 function btRank(a) { return a.found * 1000 - a.time; }
@@ -732,7 +732,7 @@ function btCompare(r) {
   reset(); const R = BT.res[r], a = R.red, b = R.green; let win = null;
   if (btRank(a) > btRank(b)) win = 'red'; else if (btRank(b) > btRank(a)) win = 'green';
   if (win && !BT.won['r' + r]) { BT.won['r' + r] = true; BT.won[win]++; addScore(win, 1); }
-  const box = (t, x) => `<div class="bt-box ${win === t ? 'won' : ''}"><div class="nm">${TEAMS[t].name}</div><div class="tm2">${x.all ? btFmt(x.time) : x.found + '곳'}</div><div class="fd">${x.all ? '모두 찾음' : '시간 초과/중단 · ' + btFmt(x.time)}</div></div>`;
+  const box = (t, x) => `<div class="bt-box ${win === t ? 'won' : ''}"><div class="nm">${TEAMS[t].name}</div><div class="tm2">${x.all ? btFmt(x.time) : x.found + '곳'}</div><div class="fd">${x.all ? '7곳 찾음' : '시간 초과/중단 · ' + btFmt(x.time)}</div></div>`;
   app.innerHTML = `<div class="row between"><h1>${I('timer')}대결 ${r + 1} 결과</h1></div>
     <div class="grow"><div class="bt-versus">${box('red', a)}${box('green', b)}</div>
       <div class="bigname">${win ? `${TEAMS[win].name} 승리! +1점` : '무승부! 점수 없음'}</div></div>
